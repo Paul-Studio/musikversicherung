@@ -14,6 +14,28 @@ a line here — see [CLAUDE.md](../CLAUDE.md) §2.
 
 ---
 
+## 2026-12-07 — Review pipeline broken again; review form double-submit fixed
+
+**Changed:** [reviews-pipeline.md](reviews-pipeline.md):
+- status line flipped to BROKEN;
+- new "Second outage" section: the Worker path fix was never merged into the
+  `automations` `main` branch, so later deploys reverted it and five reviews
+  since 2026-09-14 never reached the site; the repo transfer to
+  `Paul-Studio/musikversicherung` makes every write 404;
+- two OPEN items for the owner.
+
+[index.md](index.md): reviews-pipeline summary updated.
+
+**Why:** the owner reported 12 submissions from one person on 2026-12-07 and
+no success state on `/neue-bewertung`. The Worker returned 500 after sending
+the mail, and the form script ignored non-2xx responses and had no
+double-submit guard. The script was fixed in the same change.
+
+**Source:** Slack `#cloudflare-automations`, 15 `mv-review — error` alerts on
+2026-12-07; `gh repo view jannispaul/musikversicherung` (2026-12-07);
+`~/dev/automations` `git branch -a --contains 05537ba` and `wrangler.toml:77`;
+`git log origin/master -- dist/reviews.json`.
+
 ## 2026-10-07 — PDFs moved to clean `/documents/` URLs; hashed paths 301 to them
 
 **Changed:** [broken-assets.md](broken-assets.md) — §1a rewritten: all three

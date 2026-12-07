@@ -3,9 +3,14 @@
 How a customer review gets from `/neue-bewertung` onto `/reviews` and the
 homepage.
 
-**Status: fixed 2026-08-19.** The chain below is the one now running. The
-break it recovered from is kept in "Where it broke" — it explains why the
-corpus has a two-month hole and why a notification mail is not proof.
+**Status: BROKEN again since 2026-09-14, and hard-failing since the repo
+transfer (first seen 2026-12-07).** See "Second outage" below. The 2026-08-19
+fix never reached the Worker's `main` branch, so later deploys reverted it.
+The first break is kept in "Where it broke". It explains why the corpus has a
+two-month hole and why a notification mail is not proof.
+
+> **OPEN:** the Worker fix (repo slug, path, token) and replaying the stranded
+> reviews both need the owner's go-ahead. See "Second outage → Still to do".
 
 The review corpus is a load-bearing asset: it feeds the count and average in
 [business-facts.md](business-facts.md), the `aggregateRating` and `review`
@@ -134,6 +139,79 @@ and the Product JSON-LD carries `reviewCount: 1089` with 1089 `Review` nodes.
 > Check the visible count and the JSON-LD **from the same response**. Fetching
 > them in separate requests can hit different edge-cache states and shows a
 > phantom mismatch — it did twice during this work.
+
+## Second outage (found 2026-12-07)
+
+Two separate faults stacked on top of each other.
+
+### 1. The path fix was never merged, so it was reverted (since 2026-09-14)
+
+The 2026-08-19 Worker change (`05537ba`, `GITHUB_REVIEWS_PATH =
+"public/reviews.json"`) exists only on the `automations` branch
+`mv-review-reviews-path-cutover`. That branch was never merged into `main`
+(read 2026-12-07 with `git branch -a --contains 05537ba`). `main`'s
+`wrangler.toml:77` and `:141` still say `dist/reviews.json`. Later deploys from
+`main` (spam filters 2026-08-25 `4bb4ce4`, 2026-10-11 `da2ec96`) therefore put
+the old path back.
+
+Effect: five reviews were committed to `dist/reviews.json` and **never
+appeared on the site**. `public/reviews.json` still stands at 1089, newest
+2026-08-19:
+
+| Commit | Date | Name |
+| --- | --- | --- |
+| `aae9e62` | 2026-09-14 | Christoph Goebel |
+| `de32e6e` | 2026-10-13 | Mathias Behrle |
+| `f98537c` | 2026-10-29 | Sabine |
+| `c21a6c2` | 2026-11-02 | Johannes LInk |
+| `e6928cf` | 2026-11-20 | Laut aber Schief e.V. |
+
+The text is verbatim in `git show e6928cf:dist/reviews.json`. Note that
+`dist/reviews.json` is tracked again, and `npm run build` overwrites it, so run
+`git checkout -- dist/reviews.json` after a local build.
+
+### 2. Repo transferred, so every write fails with 404 (2026-12-07)
+
+The GitHub repo moved from `jannispaul/musikversicherung` to
+**`Paul-Studio/musikversicherung`** (`gh repo view`, 2026-12-07). The Worker
+still targets `jannispaul/musikversicherung`. GitHub redirects reads but not
+this write, and the PAT is scoped to `jannispaul` repos. Every submission now:
+
+1. sends the notification mail (step 2a succeeds);
+2. fails `GitHub PUT dist/reviews.json → 404`;
+3. returns HTTP 500.
+
+Source: 15 `mv-review — error` alerts in Slack `#cloudflare-automations` on
+2026-12-07. Twelve are one genuine review (Musikschule Sulzbach/Saar,
+14:37–14:46 CET); three are tests named "Testperson" and "Test" at 18:24–18:30.
+The alert's "SHA conflict" hint is wrong for a 404. A 404 here means the token
+cannot see the repo.
+
+**Why it became 12 submissions:** `src/scripts/neue-bewertung.js` had no
+`!response.ok` branch and no double-submit guard. A 500 left the page
+unchanged, so the reviewer kept clicking. Fixed 2026-12-07 with the same pattern
+as `/anfrage` (`docs/anfrage-flows.md`, commit `2445cdc`):
+
+- the button is latched while a request is in flight;
+- a non-2xx response or network error shows the error box and re-enables the
+  button;
+- on success the "Vielen Dank" box is scrolled into view. Hiding the form left
+  it above the viewport.
+
+Verified with a stubbed fetch: 5 rapid clicks send 1 request in each of the
+200, 500 and network-error cases.
+
+### Still to do (owner)
+
+> **OPEN:** in `automations`, set `GITHUB_REVIEWS_REPO =
+> "Paul-Studio/musikversicherung"` and `GITHUB_REVIEWS_PATH =
+> "public/reviews.json"` on `main` (both `[vars]` and `[env.preview.vars]`).
+> Give `GITHUB_TOKEN` a fine-grained PAT whose resource owner is
+> `Paul-Studio` with contents read+write. Then deploy from `main`.
+
+> **OPEN:** replay the five stranded reviews above, plus one Musikschule
+> Sulzbach/Saar entry (the mail at 2026-12-07 14:37 CET), into
+> `public/reviews.json`. Then delete `dist/reviews.json` from git again.
 
 ## Make scenario 1174328 — deactivated
 
