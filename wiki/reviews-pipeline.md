@@ -9,8 +9,8 @@ fix never reached the Worker's `main` branch, so later deploys reverted it.
 The first break is kept in "Where it broke". It explains why the corpus has a
 two-month hole and why a notification mail is not proof.
 
-> **OPEN:** repo slug, path and replay are done (2026-12-07). The new GitHub
-> token is still pending. See "Second outage → What was done, 2026-12-07".
+> **OPEN:** the Worker is fixed (2026-12-07). Site deploys are still stalled by
+> the repo transfer. See "Second outage → What was done, 2026-12-07".
 
 The review corpus is a load-bearing asset: it feeds the count and average in
 [business-facts.md](business-facts.md), the `aggregateRating` and `review`
@@ -221,11 +221,22 @@ Verified with a stubbed fetch: 5 rapid clicks send 1 request in each of the
      them were replayed.
 4. **Untracked `dist/reviews.json`** again.
 
-> **OPEN:** `GITHUB_TOKEN` must be replaced with a fine-grained PAT whose
-> resource owner is `Paul-Studio` (contents read+write on
-> `Paul-Studio/musikversicherung`), using `wrangler secret put GITHUB_TOKEN`.
-> Until then every review still returns 500 after the mail. The form now shows
-> the error instead of looking dead.
+5. **New token** (owner, 2026-12-07): a fine-grained PAT with resource owner
+   `Paul-Studio` and contents read+write, stored as the Worker secret
+   **`GITHUB_MV_TOKEN`** (renamed from `GITHUB_TOKEN`, `automations`
+   `bae2238`, deployed 17:57 UTC). Checked: the token reads
+   `Paul-Studio/musikversicherung` (HTTP 200). A write is not yet proven; the
+   next real review will prove it. If it fails, there is a Slack alert and the
+   form shows its error box.
+
+> **OPEN:** `GITHUB_MV_TOKEN` is set on prod only. The `--env preview` Worker
+> still has only the old `GITHUB_TOKEN`, so the preview mv-review returns 500.
+> The old `GITHUB_TOKEN` secret is now unused in both envs.
+
+> **OPEN:** site deploys have not run since the repo transfer. Cloudflare
+> Workers Builds has no check runs after `e6928cf` (2026-11-20), so
+> `d61f070`/`449d79c` are pushed but not live. Fix: reconnect the Cloudflare
+> GitHub app to `Paul-Studio/musikversicherung`.
 
 ## Make scenario 1174328 — deactivated
 

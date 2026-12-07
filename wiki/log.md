@@ -14,6 +14,20 @@ a line here — see [CLAUDE.md](../CLAUDE.md) §2.
 
 ---
 
+## 2026-12-07 — MV review token renamed to GITHUB_MV_TOKEN; site deploys stalled
+
+**Changed:** [reviews-pipeline.md](reviews-pipeline.md):
+- the token OPEN item is resolved (`GITHUB_MV_TOKEN`, Paul-Studio PAT);
+- new OPEN items: preview secret missing; Cloudflare Workers Builds not
+  triggering since the repo transfer.
+
+**Why:** owner set the new PAT as `GITHUB_MV_TOKEN` and asked for the code to
+follow (owner, 2026-12-07).
+
+**Source:** `wrangler versions view` of the live `automations` version
+(2026-12-07T17:57Z); `wrangler secret list --env preview`; GitHub check runs on
+`e6928cf` vs `0adb360`.
+
 ## 2026-12-07 — Worker repointed, six reviews replayed (1089 → 1095)
 
 **Changed:**
