@@ -9,8 +9,8 @@ fix never reached the Worker's `main` branch, so later deploys reverted it.
 The first break is kept in "Where it broke". It explains why the corpus has a
 two-month hole and why a notification mail is not proof.
 
-> **OPEN:** the Worker fix (repo slug, path, token) and replaying the stranded
-> reviews both need the owner's go-ahead. See "Second outage → Still to do".
+> **OPEN:** repo slug, path and replay are done (2026-12-07). The new GitHub
+> token is still pending. See "Second outage → What was done, 2026-12-07".
 
 The review corpus is a load-bearing asset: it feeds the count and average in
 [business-facts.md](business-facts.md), the `aggregateRating` and `review`
@@ -201,17 +201,31 @@ as `/anfrage` (`docs/anfrage-flows.md`, commit `2445cdc`):
 Verified with a stubbed fetch: 5 rapid clicks send 1 request in each of the
 200, 500 and network-error cases.
 
-### Still to do (owner)
+### What was done, 2026-12-07
 
-> **OPEN:** in `automations`, set `GITHUB_REVIEWS_REPO =
-> "Paul-Studio/musikversicherung"` and `GITHUB_REVIEWS_PATH =
-> "public/reviews.json"` on `main` (both `[vars]` and `[env.preview.vars]`).
-> Give `GITHUB_TOKEN` a fine-grained PAT whose resource owner is
-> `Paul-Studio` with contents read+write. Then deploy from `main`.
+1. **Site form fixed** (`d61f070`): double-submit guard, error state, success
+   scrolled into view.
+2. **Worker `main` fixed** (`automations` `8d70326`, with `2198f4b`
+   cherry-picked from `05537ba`). `GITHUB_REVIEWS_REPO =
+   "Paul-Studio/musikversicherung"` and `GITHUB_REVIEWS_PATH =
+   "public/reviews.json"` are set in both `[vars]` and `[env.preview.vars]`.
+   It ships through the `automations` deploy workflow (push to `main`). Both
+   values now live on `main`, so a later deploy can't revert them again.
+3. **Replayed six reviews** into `public/reviews.json`, 1089 → **1095**,
+   average unchanged at 4,97:
+   - the five from `dist/reviews.json` (verbatim, original timestamps);
+   - Musikschule Sulzbach/Saar, once. The text comes from the R2 payload
+     `automations-logs` (EU) `payloads/2026/12/07/mv-review/7e13aa0b-….json`;
+     the date is the request's `startedAt`. The other eleven submissions were
+     duplicates and the three "Test"/"Testperson" entries were tests; none of
+     them were replayed.
+4. **Untracked `dist/reviews.json`** again.
 
-> **OPEN:** replay the five stranded reviews above, plus one Musikschule
-> Sulzbach/Saar entry (the mail at 2026-12-07 14:37 CET), into
-> `public/reviews.json`. Then delete `dist/reviews.json` from git again.
+> **OPEN:** `GITHUB_TOKEN` must be replaced with a fine-grained PAT whose
+> resource owner is `Paul-Studio` (contents read+write on
+> `Paul-Studio/musikversicherung`), using `wrangler secret put GITHUB_TOKEN`.
+> Until then every review still returns 500 after the mail. The form now shows
+> the error instead of looking dead.
 
 ## Make scenario 1174328 — deactivated
 

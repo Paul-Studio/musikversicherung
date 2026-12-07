@@ -94,7 +94,7 @@ marketing copy.
 | Tariff 1 | **SINFONIMA Instrumentenversicherung** — classical instruments, from **4,69 € / Monat** | `structured-data.ts` `tariffOffers()`; homepage copy |
 | Tariff 2 | **I'M SOUND Equipmentversicherung** — electronic instruments and music equipment, from **6,25 € / Monat** | `structured-data.ts` `tariffOffers()`; homepage copy |
 | Quote path | `/anfrage` | `structured-data.ts` `tariffOffers()` |
-| Reviews | 1089, average 4,97 / 5 (computed at build) | `public/reviews.json` via `src/data/reviews.ts` |
+| Reviews | 1095, average 4,97 / 5 as of 2026-12-07 (computed at build) | `public/reviews.json` via `src/data/reviews.ts` |
 | Cover territory | Worldwide, **including international tours and session/studio work** | owner, 2026-08-27 |
 | In-vehicle cover | Instruments are covered in a vehicle **if kept in a locked case or boot/load compartment that is not viewable from outside** — approved wording: *"in einem verschlossenen und von außen nicht einsehbaren Koffer- oder Laderaum"* | on-page benefit copy (`src/partials/lp/*.html`, `src/partials/index.html`); reconfirmed owner, 2026-08-27 |
 
@@ -102,7 +102,9 @@ The review figures were frozen at 1082 between 2026-05-27 and 2026-08-19,
 because new submissions stopped reaching `public/reviews.json`. Seven lost
 reviews were recovered from the notification mails on 2026-08-19, taking the
 count to 1089 and the average from 4,96 to 4,97; the pipeline and both failure
-modes are documented in [reviews-pipeline.md](reviews-pipeline.md). The count
+modes are documented in [reviews-pipeline.md](reviews-pipeline.md). A second outage (2026-09-14 to 2026-12-07) stranded six more;
+they were replayed on 2026-12-07, taking the count to 1095 (average unchanged
+at 4,97). The count
 is live again, so it moves — read it from the file, never from memory or from
 an older wiki revision.
 

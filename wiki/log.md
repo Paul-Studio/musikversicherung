@@ -14,6 +14,22 @@ a line here — see [CLAUDE.md](../CLAUDE.md) §2.
 
 ---
 
+## 2026-12-07 — Worker repointed, six reviews replayed (1089 → 1095)
+
+**Changed:**
+- [reviews-pipeline.md](reviews-pipeline.md): "Still to do" replaced by "What
+  was done, 2026-12-07"; one OPEN item remains (new GitHub token).
+- [business-facts.md](business-facts.md): review count 1095, with a note on the
+  second outage.
+
+**Why:** owner, 2026-12-07: "commit and push the form fix, then replay the
+reviews"; set the Worker env through wrangler.
+
+**Source:** `git show e6928cf:dist/reviews.json` (five reviews); R2
+`automations-logs` (EU) request `7e13aa0b-428b-4bcc-ad92-bb5c6e5f645b`
+(Musikschule Sulzbach/Saar); local `npm run build` shows `reviewCount: 1095`
+in `dist/reviews.html`.
+
 ## 2026-12-07 — Review pipeline broken again; review form double-submit fixed
 
 **Changed:** [reviews-pipeline.md](reviews-pipeline.md):
