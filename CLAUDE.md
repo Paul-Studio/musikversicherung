@@ -84,6 +84,12 @@ Cloudflare Pages from `master`. Build and deploy specifics live in
 
 ## 3. WORKFLOW
 
+**How to run, preview, check and ship a change** — the dev-server loop, the
+URL-to-view handoff, the pre-deploy check gate and Astro practices — lives in
+[AGENTS.md](AGENTS.md). This section governs *what* may change and the required
+reading order; AGENTS.md governs *how* you execute and verify it. On every
+change task, follow the wiki-first order below **and** the AGENTS.md change loop.
+
 ### Before ANY build task — read the wiki first
 
 "Build task" means anything that changes site content, markup, metadata,
@@ -224,6 +230,7 @@ locale without an explicit decision recorded in the wiki.
 
 | Thing | Where |
 | --- | --- |
+| Dev/build/check workflow & Astro practices | [AGENTS.md](AGENTS.md) |
 | Wiki map | [wiki/index.md](wiki/index.md) |
 | Change log | [wiki/log.md](wiki/log.md) |
 | On-page SEO rules | [wiki/on-page-rules.md](wiki/on-page-rules.md) |
