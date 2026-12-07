@@ -14,6 +14,19 @@ a line here — see [CLAUDE.md](../CLAUDE.md) §2.
 
 ---
 
+## 2026-12-07 — Review pipeline tested live; site deployed manually
+
+**Changed:** [reviews-pipeline.md](reviews-pipeline.md): steps 6–7 (live test,
+manual deploy) added; the deploy OPEN item narrowed to reconnecting Workers
+Builds, and it now notes that new reviews won't publish until that happens.
+
+**Why:** owner, 2026-12-07: "wrangler deploy the site … test both
+automations".
+
+**Source:** live webhook responses; commits `8d9c65b`/`1e31a91`; `wrangler
+deploy` output (version `efe35695-a448-4d2d-ac47-42dcd50a9dda`); curl checks
+of musikversicherung.com at 2026-12-07 ~19:10 CET.
+
 ## 2026-12-07 — MV review token renamed to GITHUB_MV_TOKEN; site deploys stalled
 
 **Changed:** [reviews-pipeline.md](reviews-pipeline.md):

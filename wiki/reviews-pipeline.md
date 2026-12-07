@@ -9,8 +9,9 @@ fix never reached the Worker's `main` branch, so later deploys reverted it.
 The first break is kept in "Where it broke". It explains why the corpus has a
 two-month hole and why a notification mail is not proof.
 
-> **OPEN:** the Worker is fixed (2026-12-07). Site deploys are still stalled by
-> the repo transfer. See "Second outage → What was done, 2026-12-07".
+> **OPEN:** the Worker is fixed and tested live (2026-12-07). Automatic site
+> deploys are still disconnected since the repo transfer, so new reviews land
+> in git but not on the site. See "Second outage → What was done, 2026-12-07".
 
 The review corpus is a load-bearing asset: it feeds the count and average in
 [business-facts.md](business-facts.md), the `aggregateRating` and `review`
@@ -233,10 +234,20 @@ Verified with a stubbed fetch: 5 rapid clicks send 1 request in each of the
 > still has only the old `GITHUB_TOKEN`, so the preview mv-review returns 500.
 > The old `GITHUB_TOKEN` secret is now unused in both envs.
 
-> **OPEN:** site deploys have not run since the repo transfer. Cloudflare
-> Workers Builds has no check runs after `e6928cf` (2026-11-20), so
-> `d61f070`/`449d79c` are pushed but not live. Fix: reconnect the Cloudflare
-> GitHub app to `Paul-Studio/musikversicherung`.
+6. **Tested live, end to end** (2026-12-07 ~19:07 CET). A test review posted to
+   the live webhook returned 200 in 3.6 s and committed a one-entry diff to
+   `public/reviews.json` on `Paul-Studio/musikversicherung` (`8d9c65b`). It
+   was reverted right away (`1e31a91`) and never deployed.
+7. **Site deployed manually** with `wrangler deploy` from `1e31a91` (version
+   `efe35695`, account `1bfe65de…`). Verified live: 1095 reviews on
+   `/reviews`, the homepage and all three `/lp` pages; the new form script is
+   served; `/anfrage`, `/schaden-melden` and `/kontakt` return 200.
+
+> **OPEN:** Cloudflare Workers Builds is still disconnected. Its last build
+> was `e6928cf`, 2026-11-20. Until the Cloudflare GitHub app is reconnected
+> to `Paul-Studio/musikversicherung`, **a new review is committed but not
+> published**, and so is every other push to `master`. Each needs a manual
+> `wrangler deploy` until then.
 
 ## Make scenario 1174328 — deactivated
 
