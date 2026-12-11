@@ -14,6 +14,20 @@ a line here — see [CLAUDE.md](../CLAUDE.md) §2.
 
 ---
 
+## 2026-12-11 — Workers Builds outage: cause identified
+
+**Changed:** [reviews-pipeline.md](reviews-pipeline.md): the Workers Builds
+OPEN item now names the cause (Cloudflare GitHub App not installed on the
+`Paul-Studio` org after the repo transfer) and the fix.
+
+**Why:** owner asked how to reconnect Workers Builds (2026-12-11); a manual
+`wrangler deploy` was needed the same day to ship commit `490beeb`.
+
+**Source:** `gh api orgs/Paul-Studio/installations` (2026-12-11);
+`wrangler deployments list` (last deploy before today: manual, 2026-12-07);
+https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/
+(retrieved 2026-12-11).
+
 ## 2026-12-07 — Review pipeline tested live; site deployed manually
 
 **Changed:** [reviews-pipeline.md](reviews-pipeline.md): steps 6–7 (live test,

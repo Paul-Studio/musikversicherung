@@ -248,6 +248,15 @@ Verified with a stubbed fetch: 5 rapid clicks send 1 request in each of the
 > to `Paul-Studio/musikversicherung`, **a new review is committed but not
 > published**, and so is every other push to `master`. Each needs a manual
 > `wrangler deploy` until then.
+>
+> **Cause found 2026-12-11:** the *Cloudflare Workers and Pages* GitHub App is
+> not installed on the `Paul-Studio` org (the org's only installed app is
+> Netlify; `gh api orgs/Paul-Studio/installations`, 2026-12-11). The old
+> installation was on the personal account the repo was transferred from, so
+> Cloudflare lost access. Fix: install the app on `Paul-Studio` (org owner),
+> then reconnect the repo under Worker `musikversicherung` → Settings → Builds.
+> Steps: [Cloudflare GitHub integration docs](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
+> (retrieved 2026-12-11).
 
 ## Make scenario 1174328 — deactivated
 
