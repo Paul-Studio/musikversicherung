@@ -154,8 +154,9 @@ sub-processor of the `automations.arise.so` Worker; and US-transfer wording (Art
 
 - **Meta ads stopped; paid traffic is now Google Ads** (owner, 2026-12-11).
   **Meta tool disabled in Zaraz** by the owner the same day (config kept, not
-  deleted, so it can be re-enabled). `/datenschutz` §10 still describes Meta —
-  removal pending owner/DPO sign-off (legal page).
+  deleted, so it can be re-enabled). `/datenschutz` §10 (Meta) **stays** — owner
+  ruling 2026-12-11: Meta may be switched on and off, so the privacy page
+  should rather list more than less.
 - **Google Ads decision** (owner, 2026-12-11): Zaraz **Google Ads tool** with
   **Enhanced Conversions**, not a GA4 key-event import. Order: (1) add the tool
   (purpose `marketing`, conversion action on the `Lead` trigger, value +
@@ -163,7 +164,11 @@ sub-processor of the `automations.arise.so` Worker; and US-transfer wording (Art
   hashed email must go to Zaraz **only** — `trackEvent()` mirrors props to
   Umami, which runs consent-free and must not get pseudonymous identifiers. If
   Meta is ever re-enabled, block the hash field from its auto-forward (§1).
-  `/datenschutz` has no Google Ads section yet — needed before go-live.
+  > **OPEN:** `/datenschutz` has no section naming **Google Ads** (conversion
+  tracking / Enhanced Conversions); only §9 (GA4) mentions "erweitertes
+  Conversion-Tracking" with hashed emails to Google. Owner believes it is
+  covered (2026-12-11) — needs owner/DPO confirmation before Enhanced
+  Conversions go live.
 - **Traffic: Umami shows >1,000 visitors/month** (owner, 2026-12-11). This rules
   out the CookieChimp free plan (500 unique visitors/month, bots counted —
   <https://cookiechimp.com/pricing>, retrieved 2026-12-11) as a Cookiebot
@@ -178,9 +183,19 @@ sub-processor of the `automations.arise.so` Worker; and US-transfer wording (Art
   Settings) — **turned ON by the owner 2026-12-11** ("Automatically set all
   google_consent_default purposes as denied"). Source:
   <https://developers.cloudflare.com/zaraz/advanced/google-consent-mode/>
-  (retrieved 2026-12-11). **Verify on production:** Zaraz debugger → GA4 /
-  Google Ads requests carry a `gcd` parameter, and it changes after accepting /
-  declining in Cookiebot.
+  (retrieved 2026-12-11). **Verified on production 2026-12-11** (deploy
+  `f30e76fa`, Zaraz debugger): after "Alle zulassen" the server-side GA4 hit
+  carries `gcd=11n1n1n1n5` — all four signals granted. Before consent there is
+  **no** Google hit at all (Zaraz purposes block the tool = "basic" consent
+  mode), so there is nothing to carry a "denied" `gcd`; declining likewise
+  sends nothing. The `n` (granted, *no default seen*) rather than `r`
+  (denied default → granted) means Google did not register the default from
+  the Zaraz setting. Harmless in basic mode (no pre-consent hits); revisit
+  only if Google Ads diagnostics complain about a missing default.
+- **Deploy gotcha:** Workers Builds is still disconnected since the repo
+  transfer (see `wiki/reviews-pipeline.md`) — pushing to `master` does **not**
+  deploy. This change shipped via manual `npx wrangler deploy` (needs
+  `CLOUDFLARE_ACCOUNT_ID` set; two accounts on the login).
 
 ## Open / future
 
