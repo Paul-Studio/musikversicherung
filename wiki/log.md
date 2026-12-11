@@ -14,6 +14,18 @@ a line here — see [CLAUDE.md](../CLAUDE.md) §2.
 
 ---
 
+## 2026-12-11 — Workers Builds reconnected (outage closed)
+
+**Changed:** [reviews-pipeline.md](reviews-pipeline.md): the Workers Builds
+OPEN item replaced by a resolved note with the verification.
+
+**Why:** owner installed the Cloudflare GitHub App on `Paul-Studio` and
+reconnected the repo (owner, 2026-12-11); test push confirmed builds run.
+
+**Source:** GitHub check run on `d838933` (success); `wrangler deployments
+list` (version `f6be6dbf`, 2026-12-11T13:08Z); live site serves the latest
+build.
+
 ## 2026-12-11 — Workers Builds outage: cause identified
 
 **Changed:** [reviews-pipeline.md](reviews-pipeline.md): the Workers Builds

@@ -243,20 +243,18 @@ Verified with a stubbed fetch: 5 rapid clicks send 1 request in each of the
    `/reviews`, the homepage and all three `/lp` pages; the new form script is
    served; `/anfrage`, `/schaden-melden` and `/kontakt` return 200.
 
-> **OPEN:** Cloudflare Workers Builds is still disconnected. Its last build
-> was `e6928cf`, 2026-11-20. Until the Cloudflare GitHub app is reconnected
-> to `Paul-Studio/musikversicherung`, **a new review is committed but not
-> published**, and so is every other push to `master`. Each needs a manual
-> `wrangler deploy` until then.
->
-> **Cause found 2026-12-11:** the *Cloudflare Workers and Pages* GitHub App is
-> not installed on the `Paul-Studio` org (the org's only installed app is
-> Netlify; `gh api orgs/Paul-Studio/installations`, 2026-12-11). The old
-> installation was on the personal account the repo was transferred from, so
-> Cloudflare lost access. Fix: install the app on `Paul-Studio` (org owner),
-> then reconnect the repo under Worker `musikversicherung` → Settings → Builds.
-> Steps: [Cloudflare GitHub integration docs](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
-> (retrieved 2026-12-11).
+**Resolved 2026-12-11 — Workers Builds reconnected.** After the repo moved to
+`Paul-Studio/musikversicherung`, the *Cloudflare Workers and Pages* GitHub App
+was only installed on the old personal account, so no builds ran from
+2026-11-20 (last build `e6928cf`) to 2026-12-11; deploys in between were manual
+`wrangler deploy`. The owner installed the app on the `Paul-Studio` org and
+reconnected the repo under Worker `musikversicherung` → Settings → Builds
+(owner, 2026-12-11). Verified: empty commit `d838933` produced the GitHub check
+run "Workers Builds: musikversicherung" → success, and a new deployment
+(version `f6be6dbf`, 2026-12-11T13:08Z) went live. Pushes to `master` deploy
+again, and so do new reviews. Steps if it ever breaks again:
+[Cloudflare GitHub integration docs](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
+(retrieved 2026-12-11).
 
 ## Make scenario 1174328 — deactivated
 
