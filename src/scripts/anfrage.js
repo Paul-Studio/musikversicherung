@@ -221,6 +221,8 @@ import { trackEvent } from "./analytics.js";
           // call IS the Meta Lead conversion — no separate Meta action needed.
           // Keep the payload minimal (value + currency) so no PII lands in Meta's
           // custom_data. GA4 fires off the same event via its Zaraz trigger.
+          // (Meta tool disabled in Zaraz since 2026-12; the naming and minimal
+          // payload are kept so re-enabling it stays safe.)
           // (hashEmail() stays in analytics.js for when Google Ads / advanced
           // matching is wired up.)
           const lead = getLeadValue();

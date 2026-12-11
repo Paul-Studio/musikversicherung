@@ -150,6 +150,38 @@ entities/addresses (Cloudflare, Google Ireland, Meta Platforms Ireland); any ema
 sub-processor of the `automations.arise.so` Worker; and US-transfer wording (Art.
 49 / DPF) for Google + Meta.
 
+## Status update 2026-12-11 (owner)
+
+- **Meta ads stopped; paid traffic is now Google Ads** (owner, 2026-12-11).
+  **Meta tool disabled in Zaraz** by the owner the same day (config kept, not
+  deleted, so it can be re-enabled). `/datenschutz` §10 still describes Meta —
+  removal pending owner/DPO sign-off (legal page).
+- **Google Ads decision** (owner, 2026-12-11): Zaraz **Google Ads tool** with
+  **Enhanced Conversions**, not a GA4 key-event import. Order: (1) add the tool
+  (purpose `marketing`, conversion action on the `Lead` trigger, value +
+  currency), verify conversions arrive; (2) then add the hashed email. The
+  hashed email must go to Zaraz **only** — `trackEvent()` mirrors props to
+  Umami, which runs consent-free and must not get pseudonymous identifiers. If
+  Meta is ever re-enabled, block the hash field from its auto-forward (§1).
+  `/datenschutz` has no Google Ads section yet — needed before go-live.
+- **Traffic: Umami shows >1,000 visitors/month** (owner, 2026-12-11). This rules
+  out the CookieChimp free plan (500 unique visitors/month, bots counted —
+  <https://cookiechimp.com/pricing>, retrieved 2026-12-11) as a Cookiebot
+  replacement.
+- **Google Consent Mode v2 added to the bridge** (2026-12-11). Before, the
+  bridge only set Zaraz purposes and sent Google no consent signals. Now
+  `BaseHead.astro` calls `zaraz.set("google_consent_update", …)` on every sync:
+  Cookiebot *statistics* → `analytics_storage`; *marketing* → `ad_storage`,
+  `ad_user_data`, `ad_personalization`. Called before `sendQueuedEvents()` so
+  the flushed Pageview carries the granted state. The **denied default** comes
+  from the Zaraz setting **"Set Google Consent Mode v2 state"** (Zaraz →
+  Settings) — **turned ON by the owner 2026-12-11** ("Automatically set all
+  google_consent_default purposes as denied"). Source:
+  <https://developers.cloudflare.com/zaraz/advanced/google-consent-mode/>
+  (retrieved 2026-12-11). **Verify on production:** Zaraz debugger → GA4 /
+  Google Ads requests carry a `gcd` parameter, and it changes after accepting /
+  declining in Cookiebot.
+
 ## Open / future
 
 - **Meta CAPI token** was exposed in a screenshot during setup → regenerate it.

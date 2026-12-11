@@ -114,7 +114,7 @@ const resolvedTwitterImage = twitterImage ?? resolvedOgImage;
 
 {/* --- Analytics & consent (site-wide, third-party) --- */}
 {/*
-  GA4 and Meta (Pixel + Conversions API) are loaded server-side by Cloudflare
+  GA4 (and, when enabled, Google Ads / Meta) are loaded server-side by Cloudflare
   Zaraz, which Cloudflare auto-injects once the domain is proxied — there is no
   tag-loader here on purpose (the old client-side GTM container + Google Consent
   Mode gtag defaults were removed as part of the Zaraz migration).
@@ -134,7 +134,9 @@ const resolvedTwitterImage = twitterImage ?? resolvedOgImage;
 
 {/*
   Cookiebot → Zaraz consent bridge.
-  Relays Cookiebot's statistics/marketing choices to Zaraz's consent purposes.
+  Relays Cookiebot's statistics/marketing choices to Zaraz's consent purposes
+  and to Google Consent Mode v2 (statistics → analytics_storage; marketing →
+  ad_storage, ad_user_data, ad_personalization).
   Zaraz assigns each purpose a random ID, so we resolve the ID by matching the
   purpose NAME ("analytics" / "marketing") — set those names in Zaraz → Consent.
   Re-syncs on every Cookiebot change and regardless of Zaraz/Cookiebot load order.
@@ -148,6 +150,24 @@ const resolvedTwitterImage = twitterImage ?? resolvedOgImage;
         analytics: !!window.Cookiebot.consent.statistics,
         marketing: !!window.Cookiebot.consent.marketing,
       };
+      // Google Consent Mode v2. Zaraz purposes only gate whether a tool fires;
+      // Google additionally expects explicit consent signals on every GA4 /
+      // Google Ads hit from EEA users. The "denied" default comes from the
+      // Zaraz setting "Set Google Consent Mode v2 state" (Zaraz → Settings);
+      // here we send the visitor's actual choice. Zaraz persists it in
+      // localStorage and attaches it (as `gcd`) to all subsequent events, so it
+      // must be set BEFORE sendQueuedEvents() below.
+      // https://developers.cloudflare.com/zaraz/advanced/google-consent-mode/
+      if (typeof window.zaraz.set === "function") {
+        var stats = wanted.analytics ? "granted" : "denied";
+        var ads = wanted.marketing ? "granted" : "denied";
+        window.zaraz.set("google_consent_update", {
+          analytics_storage: stats,
+          ad_storage: ads,
+          ad_user_data: ads,
+          ad_personalization: ads,
+        });
+      }
       var purposes = window.zaraz.consent.purposes || {};
       var payload = {};
       Object.keys(purposes).forEach(function (id) {
